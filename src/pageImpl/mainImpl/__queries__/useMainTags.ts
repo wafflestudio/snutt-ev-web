@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getMainTagInfos } from '@/apis/ev';
+import { getEvaluationTags } from '@/apis/ev';
 
 export const useMainTags = () => {
-  return useQuery(['mainTags'], () => getMainTagInfos());
+  return useQuery(['mainTags'], () => getEvaluationTags());
 };

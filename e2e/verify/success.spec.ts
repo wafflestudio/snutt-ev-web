@@ -32,7 +32,7 @@ test(
           (req) =>
             req.method() === 'POST' &&
             req.url().includes('/verification/code') &&
-            req.postData() === JSON.stringify({ code: 937702 }),
+            req.postData() === JSON.stringify({ code: '937702' }),
         ),
         page.waitForResponse((res) => res.status() === 200),
         vp.get('submit-button').click(),

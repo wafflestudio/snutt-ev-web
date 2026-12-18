@@ -22,7 +22,7 @@ test(
         .waitForRequest(
           (req) =>
             req.method() === 'POST' &&
-            req.url().includes('/v1/evaluations/27/report') &&
+            req.url().includes('/v2/evaluations/27/report') &&
             req.postData() === JSON.stringify({ content: 'test' }),
         ),
       detail.findByTestId('detail-evaluation-report-confirm').click(),

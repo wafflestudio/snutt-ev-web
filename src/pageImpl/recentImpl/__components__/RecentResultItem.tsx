@@ -5,11 +5,11 @@ import SvgPersonBlack from '@/components/atoms/Icons/SvgPersonBlack';
 import SvgTagBlack from '@/components/atoms/Icons/SvgTagBlack';
 import SvgWrite from '@/components/atoms/Icons/SvgWrite';
 import { Subheading01 } from '@/components/atoms/Typography';
-import { LatestLectureDTO } from '@/dto/latestLecture';
+import { TakenLectureDTO } from '@/dto/takenLecture';
 
 interface Props {
   className?: string;
-  content: LatestLectureDTO;
+  content: TakenLectureDTO;
 }
 
 export const RecentLectureItem = ({ content, className }: Props) => {
@@ -32,9 +32,7 @@ export const RecentLectureItem = ({ content, className }: Props) => {
             <SvgPersonBlack height={15} width={15} />
           </Icons>
           <Texts>
-            <InfoText>
-              {content.department}, {content.academic_year}
-            </InfoText>
+            <InfoText>{[content.department, content.academicYear].filter(Boolean).join(', ')}</InfoText>
             <LecturerText>{content.instructor}</LecturerText>
           </Texts>
         </ItemBottomLeft>

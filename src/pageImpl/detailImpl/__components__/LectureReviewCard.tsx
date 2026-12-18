@@ -33,12 +33,12 @@ export const LectureReviewCard = ({
 }: Props) => {
   const { mutate: toggleLike, isLoading: isMutating } = useToggleLikeEvaluation(
     review.id,
-    review.is_liked,
+    review.isLiked,
     lectureId,
     isMyReview,
   );
 
-  const { likeCount, likeByMe } = getOptimisticLikeButton(review.like_count, review.is_liked, isMutating);
+  const { likeCount, likeByMe } = getOptimisticLikeButton(review.likeCount, review.isLiked, isMutating);
 
   const onClickLike = () => {
     if (isMutating || isFetching) return;
@@ -58,7 +58,7 @@ export const LectureReviewCard = ({
               </SemesterText>
             </Semester>
 
-            {review.from_snuev && (
+            {review.fromSnuev && (
               <FossilIconWrapper>
                 <SvgFossil />
               </FossilIconWrapper>

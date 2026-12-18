@@ -1,7 +1,9 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-type CurrentlyAppliedQuery = { tags: number[]; textQuery?: string };
+import { toggleTag } from '../searchTags';
+
+type CurrentlyAppliedQuery = { tags: string[]; textQuery?: string };
 type RouterQuery = {
   tag?: string | string[];
   q?: string;
@@ -10,17 +12,17 @@ type RouterQuery = {
 interface Return {
   currentlyAppliedQuery: CurrentlyAppliedQuery | undefined;
   refreshQueries: () => void;
-  toggleTagSelection: (tagID: number) => void;
+  toggleTagSelection: (tagID: string) => void;
   selectedTextQuery: string;
   updateTextQuery: (textQuery: string) => void;
-  selectedTagIDs: number[];
+  selectedTagIDs: string[];
 }
 
 const getQueryFromRoute = ({ tag, q }: RouterQuery) => {
   const tags = (() => {
     if (typeof tag === 'undefined') return [];
-    if (typeof tag === 'string') return [Number(tag)];
-    return tag.map((id) => Number(id));
+    if (typeof tag === 'string') return [tag];
+    return tag;
   })();
   const textQuery = q ?? '';
 
@@ -29,7 +31,7 @@ const getQueryFromRoute = ({ tag, q }: RouterQuery) => {
 
 export const useSearchOptions = (): Return => {
   const router = useRouter();
-  const [selectedTagIDs, setSelectedTagIDs] = useState<number[]>([]);
+  const [selectedTagIDs, setSelectedTagIDs] = useState<string[]>([]);
   const [searchKey, setSearchKey] = useState<string>('');
 
   useEffect(() => {
@@ -38,18 +40,15 @@ export const useSearchOptions = (): Return => {
     setSearchKey(textQuery);
   }, [router.query]);
 
-  const toggleTagSelection = (tagID: number) => {
-    const isExist = selectedTagIDs.includes(tagID);
-    const newSelectedTagIDs = isExist ? selectedTagIDs.filter((id) => id !== tagID) : selectedTagIDs.concat(tagID);
-
-    setSelectedTagIDs(newSelectedTagIDs);
+  const toggleTagSelection = (tagID: string) => {
+    setSelectedTagIDs(toggleTag(selectedTagIDs, tagID));
   };
 
   const currentlyAppliedQuery = getQueryFromRoute(router.query as RouterQuery);
 
   const refreshQueries = () => {
     const newParams = new URLSearchParams();
-    selectedTagIDs.forEach((id) => newParams.append('tag', `${id}`));
+    selectedTagIDs.forEach((id) => newParams.append('tag', id));
     newParams.set('q', searchKey);
 
     router.replace(`${router.pathname}?${newParams}`);

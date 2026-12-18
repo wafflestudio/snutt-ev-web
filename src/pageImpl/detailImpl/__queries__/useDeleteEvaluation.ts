@@ -10,6 +10,7 @@ export const useDeleteEvaluation = (lectureId: number) => {
       queryClient.invalidateQueries(['evaluationSummary', lectureId]);
       queryClient.invalidateQueries(['myLectureEvaluation', lectureId]);
       queryClient.invalidateQueries(['lectureEvaluation', lectureId]);
+      queryClient.invalidateQueries(['course', lectureId]);
     },
   });
 };

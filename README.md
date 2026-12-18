@@ -21,11 +21,12 @@ yarn dlx @yarnpkg/sdks vscode
 루트 디렉토리의 `.env.local`에 아래와 같이 세팅한다.
 
 ```
-# server endpoints
-SERVER_SIDE_CORE_API_URL=https://snutt-api-dev.wafflestudio.com
-SERVER_SIDE_EV_API_URL=https://snutt-api-dev.wafflestudio.com/ev-service
-NEXT_PUBLIC_CORE_API_URL=https://snutt-api-dev.wafflestudio.com
-NEXT_PUBLIC_EV_API_URL=https://snutt-api-dev.wafflestudio.com/ev-service
+# server endpoints (SNUTT v2 API)
+SERVER_SIDE_API_URL=https://snutt-api-dev.wafflestudio.com
+NEXT_PUBLIC_API_URL=https://snutt-api-dev.wafflestudio.com
+
+# SNUTT v2 API 의 web client key. x-os-type: web 과 함께 x-client-key 헤더로 보낸다
+NEXT_PUBLIC_CLIENT_KEY=
 
 # enable/disable react-query devtools
 NEXT_PUBLIC_REACT_QUERY_DEVTOOL=true
@@ -41,12 +42,13 @@ ANALYZE=false
 
 ### 인증
 
-사용하려는 브라우저의 cookie 에 아래 값들을 세팅해준다.
+사용하려는 브라우저의 cookie 에 아래 값을 세팅해준다. 앱은 웹뷰를 열기 전에 같은 쿠키를 넣어 준다.
 
 ```
-x-access-apikey
-x-access-token
+x-access-token   # v2 access token (JWT). Authorization: Bearer 로 보낸다. v1 토큰이 아니다
 ```
+
+배포할 때 client key 는 GitHub Actions 시크릿 `EV_WEB_CLIENT_KEY` 에서 docker build-arg `CLIENT_KEY` 로 넣는다.
 
 <br/><br/>
 

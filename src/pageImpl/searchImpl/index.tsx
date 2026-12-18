@@ -65,7 +65,7 @@ export const SearchImpl = () => {
             {searchResult?.pages?.map((content, i) => (
               <Fragment key={i}>
                 {content.content.map((it) => (
-                  <SearchResultItem content={it} key={it.course_number + it.instructor} />
+                  <SearchResultItem content={it} key={it.id} />
                 ))}
               </Fragment>
             ))}

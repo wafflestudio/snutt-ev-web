@@ -7,11 +7,11 @@ import { Button } from '@/components/atoms/Button';
 import SvgTimetableOn from '@/components/atoms/Icons/SvgTimetableOn';
 import { Title01 } from '@/components/atoms/Typography';
 import { AppBar } from '@/components/molecules/AppBar';
+import { isApiError } from '@/dto/error';
 import { useInterval } from '@/hooks/useInterval';
 import { useRerender } from '@/hooks/useRerender';
 import { APP_ENV } from '@/utils/env';
 import { Lang } from '@/utils/lang';
-import { get } from '@/utils/object/get';
 import { SECOND } from '@/utils/time';
 
 import { strings } from './locale';
@@ -57,22 +57,20 @@ export const MailVerifyImpl = ({ lang }: { lang: Lang }) => {
       setIsVerificationNumberRequested(true);
       setTimeoutDeadline(Date.now() + TIMER_DURATION);
     } catch (e) {
-      const displayMessage = get(e, ['displayMessage']) as string;
-      const errcode = get(e, ['errcode']) as number;
-
-      const newState = errcode
-        ? { 40901: MailVerificationState.VERFIED_FROM_OTHER_MAIL }[errcode] ?? MailVerificationState.TIMEOUT
+      // 다른 계정이 이미 이 메일로 인증했으면 /problems/duplicate-email (v1 의 errcode 40901)
+      const newState = isApiError(e, '/problems/duplicate-email')
+        ? MailVerificationState.VERFIED_FROM_OTHER_MAIL
         : MailVerificationState.TIMEOUT;
 
       setVerificationState(newState);
-      setVerificationErrorMessage(displayMessage || s.requestFailed);
+      setVerificationErrorMessage((isApiError(e) && e.detail) || s.requestFailed);
     }
   };
 
   const onVerify = async () => {
     try {
-      const res = await postEmailVerificationCode({ body: { code: Number(code) } });
-      if (!res.is_email_verified) throw Error();
+      const res = await postEmailVerificationCode({ body: { code } });
+      if (!res.isEmailVerified) throw Error();
       router.replace('/main');
     } catch (e) {
       setVerificationState(MailVerificationState.INVALID_NUMBER);

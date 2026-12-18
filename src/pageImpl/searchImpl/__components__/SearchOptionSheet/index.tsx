@@ -3,16 +3,15 @@ import { useState } from 'react';
 
 import SvgExit from '@/components/atoms/Icons/SvgExit';
 import { Bottomsheet } from '@/components/templates/Bottomsheet';
-import { TagWithColor } from '@/dto/tag';
-import { TagGroupWithColor } from '@/dto/tagGroup';
 
+import { SearchTag, SearchTagField, SearchTagGroup } from '../../searchTags';
 import { TagGroupList } from './TagGroupList';
 import { TagList } from './TagList';
 
 interface Props {
-  selectedTags: TagWithColor[];
-  tagGroups: TagGroupWithColor[];
-  onToggleTag: (tag: number) => void;
+  selectedTags: SearchTag[];
+  tagGroups: SearchTagGroup[];
+  onToggleTag: (tag: string) => void;
   isOpened: boolean;
   onClose: () => void;
   onClickSubmit: () => void;
@@ -26,12 +25,12 @@ export const SearchOptionSheet = ({
   onClose: onClose,
   onClickSubmit,
 }: Props) => {
-  const [selectedTagGroupId, setSelectedTagGroupId] = useState(tagGroups[0]?.id as number | undefined);
+  const [selectedTagGroupId, setSelectedTagGroupId] = useState(tagGroups[0]?.id as SearchTagField | undefined);
 
   const selectedTagGroup = tagGroups.find((tg) => tg.id === (selectedTagGroupId ?? tagGroups[0]?.id));
   const visibleTags = selectedTagGroup?.tags;
 
-  const onTagGroupChange = (id: number) => setSelectedTagGroupId(id);
+  const onTagGroupChange = (id: SearchTagField) => setSelectedTagGroupId(id);
 
   return (
     <Bottomsheet isOpen={isOpened} close={onClose}>

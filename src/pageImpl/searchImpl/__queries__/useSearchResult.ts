@@ -1,11 +1,14 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { getLectures } from '@/apis/ev';
+import { searchCourses } from '@/apis/ev';
 
-export const useSearchResult = (selectedTagIDs: number[], textQuery?: string) => {
+import { toSearchCoursesQuery } from '../searchTags';
+
+export const useSearchResult = (selectedTagIDs: string[], textQuery?: string) => {
   return useInfiniteQuery(
     ['lectureSearch', textQuery, selectedTagIDs],
-    ({ pageParam }) => getLectures({ query: { query: textQuery, tags: selectedTagIDs, page: pageParam } }),
-    { getNextPageParam: (lastPage) => (lastPage.last ? undefined : (lastPage.page ?? 0) + 1) },
+    ({ pageParam }) =>
+      searchCourses({ query: { ...toSearchCoursesQuery(selectedTagIDs, textQuery), cursor: pageParam } }),
+    { getNextPageParam: (lastPage) => (lastPage.last ? undefined : lastPage.cursor ?? undefined) },
   );
 };

@@ -1,21 +1,27 @@
 import { expect, test } from '@jest/globals';
 
-import { LatestLectureDTO } from '@/dto/latestLecture';
+import { Semester } from '@/dto/semester';
+import { TakenLectureDTO } from '@/dto/takenLecture';
 
 import { formatLatestLectureToYearSemester as target } from '.';
 
-const getDummyLecture = (id: number, year: number, semester: number): LatestLectureDTO => ({
+const getDummyLecture = (id: number, year: number, semester: Semester): TakenLectureDTO => ({
   id,
+  lectureId: id,
   title: '',
   instructor: '',
   department: '',
-  course_number: '',
+  courseNumber: '',
   credit: 3,
-  academic_year: '',
+  academicYear: '',
   category: '',
   classification: '',
-  taken_year: year,
-  taken_semester: semester,
+  takenYear: year,
+  takenSemester: semester,
+  avgRating: null,
+  evalCount: 0,
+  myEvaluationExists: false,
+  recentEvaluations: [],
 });
 
 test('formatLatestLectureToYearSemester', () => {

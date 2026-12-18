@@ -1,6 +1,11 @@
-export interface EvServiceUserDto {
-  id: string;
+/** v2 UserResponse */
+export interface UserDTO {
+  id: number;
+  localId: string | null;
+  nickname: string;
+  nicknameTag: string;
   email: string | null;
-  local_id: string | null;
-  fb_name?: string | null;
+  isEmailVerified: boolean;
+  authProviders: ('LOCAL' | 'FACEBOOK' | 'APPLE' | 'GOOGLE' | 'KAKAO')[];
+  isAdmin: boolean;
 }

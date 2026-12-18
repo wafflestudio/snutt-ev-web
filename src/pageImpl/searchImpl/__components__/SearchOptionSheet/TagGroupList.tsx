@@ -1,12 +1,13 @@
 import styled from '@emotion/styled';
 
-import { TagGroupWithColor } from '@/dto/tagGroup';
 import { COLORS } from '@/styles/colors';
 
+import { SearchTagField, SearchTagGroup } from '../../searchTags';
+
 interface Props {
-  tagGroups: TagGroupWithColor[];
-  selectedTagGroup?: TagGroupWithColor;
-  onTagGroupSelectionChange: (tagGroupId: number) => void;
+  tagGroups: SearchTagGroup[];
+  selectedTagGroup?: SearchTagGroup;
+  onTagGroupSelectionChange: (tagGroupId: SearchTagField) => void;
 }
 
 export const TagGroupList = ({ tagGroups, selectedTagGroup, onTagGroupSelectionChange }: Props) => {

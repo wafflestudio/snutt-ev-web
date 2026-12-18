@@ -76,16 +76,16 @@ test(
       // 좋아요 기능이 잘 동작해야 한다 (취소)
       await Promise.all([
         page.waitForRequest((req) => req.method() === 'DELETE'),
-        page.waitForResponse((res) => res.url().includes(`/v1/evaluations/6260/likes`)),
-        page.waitForRequest((req) => req.method() === 'GET' && req.url().includes(`/v1/tags/main/1/evaluations`)),
+        page.waitForResponse((res) => res.url().includes(`/v2/evaluations/6260/like`)),
+        page.waitForRequest((req) => req.method() === 'GET' && req.url().includes(`/v2/evaluations/tags/RECENT`)),
         firstEv.locator('[data-testid=like-button]').click(),
       ]);
 
       // 좋아요 기능이 잘 동작해야 한다 (좋아요)
       await Promise.all([
         page.waitForRequest((req) => req.method() === 'POST'),
-        page.waitForResponse((res) => res.url().includes(`/v1/evaluations/6257/likes`)),
-        page.waitForRequest((req) => req.method() === 'GET' && req.url().includes(`/v1/tags/main/1/evaluations`)),
+        page.waitForResponse((res) => res.url().includes(`/v2/evaluations/6257/like`)),
+        page.waitForRequest((req) => req.method() === 'GET' && req.url().includes(`/v2/evaluations/tags/RECENT`)),
         secondEv.locator('[data-testid=like-button]').click(),
       ]);
     },

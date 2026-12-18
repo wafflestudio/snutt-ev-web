@@ -31,6 +31,7 @@ jobs:
             --build-arg GIT_SHA=$(git rev-parse HEAD) \
             --build-arg GIT_TAG=$(git describe --tags) \
             --build-arg TRUFFLE_APIKEY=${{ secrets.TRUFFLE_APIKEY }} \
+            --build-arg CLIENT_KEY=${{ secrets.EV_WEB_CLIENT_KEY }} \
             --build-arg BUILD_NUMBER=$BUILD_NUMBER \
             .
           docker push $OCIR_REGISTRY/$OCIR_NAMESPACE/$OCIR_REPOSITORY:$IMAGE_TAG

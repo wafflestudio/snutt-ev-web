@@ -1,5 +1,6 @@
-import { fetchEvaluation, fetchSemesterLectures } from '@/apis/ev';
+import { fetchCourse, fetchEvaluation } from '@/apis/ev';
 import EditImpl from '@/pageImpl/createImpl/EditImpl';
+import { courseQueryKey } from '@/queries/useCourse';
 import { withGetServerSideProps } from '@/utils/withGetServersideProps';
 
 // type PageProps = { onBack: 'close' | 'back' };
@@ -19,8 +20,8 @@ export const getServerSideProps = withGetServerSideProps(
     const evaluationId = Number(context.query.evaluationId);
 
     await Promise.all([
-      queryClient.prefetchQuery(['lectureSemester', lectureId] as const, ({ queryKey: [, id] }) =>
-        fetchSemesterLectures({ params: { id }, context }),
+      queryClient.prefetchQuery(courseQueryKey(lectureId), ({ queryKey: [, id] }) =>
+        fetchCourse({ params: { id }, context }),
       ),
       queryClient.prefetchQuery(['evaluation', evaluationId] as const, ({ queryKey: [, id] }) =>
         fetchEvaluation({ params: { id }, context }),

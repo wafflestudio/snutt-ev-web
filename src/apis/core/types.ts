@@ -1,5 +1,6 @@
-export type GetEmailVerificationResult = { is_email_verified: boolean };
-export type PostEmailVerificationResult = unknown;
-export type PostEmailVerificationParams = { email: string };
-export type PostEmailVerificationCodeParams = { code: number };
-export type PostEmailVerificationCodeResult = { is_email_verified: boolean };
+import { UserDTO } from '@/dto/user';
+
+export type GetMeResult = UserDTO;
+export type PostEmailVerificationBody = { email: string };
+export type PostEmailVerificationCodeBody = { code: string };
+export type PostEmailVerificationCodeResult = { isEmailVerified: boolean };

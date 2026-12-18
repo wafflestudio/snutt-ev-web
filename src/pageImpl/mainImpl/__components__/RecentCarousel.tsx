@@ -3,12 +3,12 @@ import Link from 'next/link';
 
 import SvgChevron from '@/components/atoms/Icons/SvgChevronRight';
 import { Subheading02, Title01 } from '@/components/atoms/Typography';
-import { LatestLectureDTO } from '@/dto/latestLecture';
+import { TakenLectureDTO } from '@/dto/takenLecture';
 
 import { LectureCard } from './LectureCard';
 
 interface Props {
-  lectureList: LatestLectureDTO[];
+  lectureList: TakenLectureDTO[];
 }
 
 export const RecentCarousel = ({ lectureList }: Props) => {
