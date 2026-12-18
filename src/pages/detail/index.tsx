@@ -1,5 +1,6 @@
-import { fetchEvaluationSummary, fetchLectureEvaluations, fetchMyLectureEvaluations } from '@/apis/ev';
+import { fetchCourse, fetchCourseEvaluations, fetchEvaluationSummary, fetchMyCourseEvaluations } from '@/apis/ev';
 import { DetailImpl } from '@/pageImpl/detailImpl';
+import { courseQueryKey } from '@/queries/useCourse';
 import { withGetServerSideProps } from '@/utils/withGetServersideProps';
 
 type PageProps = { onBack: 'close' | 'back' };
@@ -21,11 +22,12 @@ export const getServerSideProps = withGetServerSideProps<PageProps>(
       queryClient.prefetchQuery(['evaluationSummary', id] as const, ({ queryKey: [, id] }) =>
         fetchEvaluationSummary({ params: { id }, context }),
       ),
+      queryClient.prefetchQuery(courseQueryKey(id), ({ queryKey: [, id] }) => fetchCourse({ params: { id }, context })),
       queryClient.prefetchQuery(['myLectureEvaluation', id] as const, async ({ queryKey: [, id] }) =>
-        fetchMyLectureEvaluations({ params: { id }, context }),
+        fetchMyCourseEvaluations({ params: { id }, context }),
       ),
       queryClient.prefetchInfiniteQuery(['lectureEvaluation', id], async ({ pageParam }) =>
-        fetchLectureEvaluations({ params: { id }, query: { cursor: pageParam }, context }),
+        fetchCourseEvaluations({ params: { id }, query: { cursor: pageParam }, context }),
       ),
     ]);
 

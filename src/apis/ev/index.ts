@@ -1,185 +1,203 @@
-import { evClient } from '@/clients/evClient';
-import { EvaluationDTO } from '@/dto/evaluation';
+import { apiClient } from '@/clients/apiClient';
+import { EvaluationDTO, EvaluationTagKey } from '@/dto/evaluation';
 import { Args } from '@/utils/apiArgs';
 import { getServerSideHeaders } from '@/utils/getServerSideHeaders';
 
 import type {
-  DeleteEvaluationResult,
-  GetEvaluationsQuery,
-  GetEvaluationsResult,
-  GetEvaluationSummaryResponse,
+  GetCourseEvaluationsQuery,
+  GetCourseEvaluationsResult,
+  GetCourseResult,
+  GetCourseTagsResult,
+  GetEvaluationSummaryResult,
+  GetEvaluationTagsResult,
+  GetLatestLecturesQuery,
   GetLatestLecturesResult,
-  GetLecturesQuery,
-  GetLecturesResult,
-  GetMainTagEvaluationsResult,
-  GetMainTagEvalutionsQuery,
-  GetMainTagInfosResult,
-  GetMyLectureEvaluationsResult,
-  GetSemesterLecturesResult,
-  GetTagInfosProcessedResult,
-  ListMyEvaluationsResponse,
-  PatchEvaluationQuery,
+  GetMyCourseEvaluationsResult,
+  GetSemesterStatusResult,
+  GetTagEvaluationsQuery,
+  GetTagEvaluationsResult,
+  ListMyEvaluationsQuery,
+  ListMyEvaluationsResult,
+  PatchEvaluationBody,
   PatchEvaluationResult,
-  PostEvaluationQuery,
+  PostEvaluationBody,
   PostEvaluationResult,
-  PostReportEvaluationParams,
-  PostReportEvaluationResult,
+  PostReportEvaluationBody,
+  SearchCoursesQuery,
+  SearchCoursesResult,
 } from './types';
 
-// 지난 학기 들은 강의 목록 불러오는 api
-export async function fetchLatestLectures(args: Args<undefined, { filter?: 'no-my-evaluations' }>) {
-  const endpoint = `/v1/users/me/lectures/latest`;
-  const headers = getServerSideHeaders(args.context);
-
+/**
+ * 값이 없는 것(undefined · null · 빈 문자열)은 빼고, 배열은 같은 이름으로 여러 번 넣는다.
+ * SSR 에서 dehydrate 한 infinite query 의 첫 pageParam 은 undefined 가 아니라 null 로 돌아오므로 null 도 뺀다.
+ */
+const toSearchParams = (query: Record<string, string | number | boolean | (string | number)[] | null | undefined>) => {
   const params = new URLSearchParams();
-  if (args.query.filter) params.set('filter', args.query.filter);
+  Object.entries(query).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '') return;
+    if (Array.isArray(value)) value.forEach((v) => params.append(key, `${v}`));
+    else params.set(key, `${value}`);
+  });
+  return params;
+};
 
-  const response = await evClient.get<GetLatestLecturesResult>(endpoint, { headers, params });
+// 지난 학기 들은 강의 목록
+export async function fetchLatestLectures(args: Args<undefined, GetLatestLecturesQuery>) {
+  const endpoint = `/v2/users/me/lectures/latest`;
+  const headers = getServerSideHeaders(args.context);
+  const params = toSearchParams({ excludeEvaluated: args.query.excludeEvaluated });
+
+  const response = await apiClient.get<GetLatestLecturesResult>(endpoint, { headers, params });
   return response.data;
 }
 
-// 검색 시 필요한 태그 목록 불러오는 api
-export async function fetchTagInfos(args: Args = {}) {
-  const endpoint = `/v1/tags/search`;
+// 강의 검색 필터에 쓸 수 있는 값들
+export async function fetchCourseTags(args: Args = {}) {
+  const endpoint = `/v2/tags/courses`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.get<GetTagInfosProcessedResult>(endpoint, { headers });
+  const response = await apiClient.get<GetCourseTagsResult>(endpoint, { headers });
   return response.data;
 }
 
-// 강의평 생성 시 해당 강의 정보 및 해당 강의의 과거 개설 학기들 불러오는 api
-export async function fetchSemesterLectures(args: Args<{ id: number }>) {
-  const endpoint = `/v1/lectures/${args.params.id}/semester-lectures`;
+// 강의(course) 정보와 학기마다 개설된 강좌(lecture) 목록
+export async function fetchCourse(args: Args<{ id: number }>) {
+  const endpoint = `/v2/courses/${args.params.id}`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.get<GetSemesterLecturesResult>(endpoint, { headers });
+  const response = await apiClient.get<GetCourseResult>(endpoint, { headers });
   return response.data;
 }
 
-// 강의평 생성 api
-export async function postLectureEvaluation(args: Args<{ id: number }, undefined, PostEvaluationQuery>) {
-  const endpoint = `/v1/semester-lectures/${args.params.id}/evaluations`;
+// 현재 · 다음 학기. 다음 학기 강좌에는 강의평을 쓸 수 없다
+export async function fetchSemesterStatus(args: Args = {}) {
+  const endpoint = `/v2/semesters/status`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.post<PostEvaluationResult>(endpoint, args.body, { headers });
+  const response = await apiClient.get<GetSemesterStatusResult>(endpoint, { headers });
   return response.data;
 }
 
-// 강의평 수정 api
-export async function patchEvaluation(args: Args<{ id: number }, undefined, PatchEvaluationQuery>) {
-  const endpoint = `/v1/evaluations/${args.params.id}`;
+// 강의평 생성. id 는 강좌(lecture) id
+export async function postLectureEvaluation(args: Args<{ id: number }, undefined, PostEvaluationBody>) {
+  const endpoint = `/v2/lectures/${args.params.id}/evaluations`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.patch<PatchEvaluationResult>(endpoint, args.body, { headers });
+  const response = await apiClient.post<PostEvaluationResult>(endpoint, args.body, { headers });
   return response.data;
 }
 
-// 강좌의 강의평 목록 api
-export async function fetchLectureEvaluations(args: Args<{ id: number }, GetEvaluationsQuery>) {
-  const endpoint = `/v1/lectures/${args.params.id}/evaluations`;
+// 강의평 수정
+export async function patchEvaluation(args: Args<{ id: number }, undefined, PatchEvaluationBody>) {
+  const endpoint = `/v2/evaluations/${args.params.id}`;
   const headers = getServerSideHeaders(args.context);
 
-  const params = new URLSearchParams();
-  if (args.query.cursor) params.set('cursor', args.query.cursor);
-
-  const response = await evClient.get<GetEvaluationsResult>(endpoint, { params, headers });
+  const response = await apiClient.patch<PatchEvaluationResult>(endpoint, args.body, { headers });
   return response.data;
 }
 
-export async function fetchMyLectureEvaluations(args: Args<{ id: number }>) {
-  const endpoint = `/v1/lectures/${args.params.id}/evaluations/users/me`;
+// 강의(course)의 강의평 목록
+export async function fetchCourseEvaluations(args: Args<{ id: number }, GetCourseEvaluationsQuery>) {
+  const endpoint = `/v2/courses/${args.params.id}/evaluations`;
+  const headers = getServerSideHeaders(args.context);
+  const params = toSearchParams(args.query);
+
+  const response = await apiClient.get<GetCourseEvaluationsResult>(endpoint, { params, headers });
+  return response.data;
+}
+
+// 강의(course)에 내가 쓴 강의평 목록
+export async function fetchMyCourseEvaluations(args: Args<{ id: number }>) {
+  const endpoint = `/v2/courses/${args.params.id}/evaluations/me`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.get<GetMyLectureEvaluationsResult>(endpoint, { headers });
+  const response = await apiClient.get<GetMyCourseEvaluationsResult>(endpoint, { headers });
   return response.data;
 }
 
+// 강의(course)의 항목별 평균 점수
 export async function fetchEvaluationSummary(args: Args<{ id: number }>) {
-  const endpoint = `/v1/lectures/${args.params.id}/evaluation-summary`;
+  const endpoint = `/v2/courses/${args.params.id}/evaluation-summary`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.get<GetEvaluationSummaryResponse>(endpoint, { headers });
+  const response = await apiClient.get<GetEvaluationSummaryResult>(endpoint, { headers });
   return response.data;
 }
 
-export async function getLectures(args: Args<undefined, GetLecturesQuery>) {
-  const endpoint = `/v1/lectures`;
+// 강의(course) 검색
+export async function searchCourses(args: Args<undefined, SearchCoursesQuery>) {
+  const endpoint = `/v2/courses`;
   const headers = getServerSideHeaders(args.context);
+  const params = toSearchParams(args.query);
 
-  const params = new URLSearchParams();
-  if (args.query.page) params.set('page', `${args.query.page}`);
-  if (args.query.tags) params.set('tags', args.query.tags.join(','));
-  if (args.query.query) params.set('query', args.query.query);
-
-  const response = await evClient.get<GetLecturesResult>(endpoint, { params, headers });
+  const response = await apiClient.get<SearchCoursesResult>(endpoint, { params, headers });
   return response.data;
 }
 
-export async function getMainTagInfos(args: Args = {}) {
-  const endpoint = `/v1/tags/main`;
+// 메인 화면 강의평 둘러보기 태그
+export async function getEvaluationTags(args: Args = {}) {
+  const endpoint = `/v2/evaluations/tags`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.get<GetMainTagInfosResult>(endpoint, { headers });
+  const response = await apiClient.get<GetEvaluationTagsResult>(endpoint, { headers });
   return response.data;
 }
 
-export async function getMainTagEvaluations(args: Args<{ id: number }, GetMainTagEvalutionsQuery>) {
-  const endpoint = `/v1/tags/main/${args.params.id}/evaluations`;
+// 태그별 강의평 목록
+export async function getTagEvaluations(args: Args<{ tag: EvaluationTagKey }, GetTagEvaluationsQuery>) {
+  const endpoint = `/v2/evaluations/tags/${args.params.tag}`;
   const headers = getServerSideHeaders(args.context);
+  const params = toSearchParams(args.query);
 
-  const params = new URLSearchParams();
-  if (args.query.cursor) params.set('cursor', args.query.cursor);
-
-  const response = await evClient.get<GetMainTagEvaluationsResult>(endpoint, { params, headers });
+  const response = await apiClient.get<GetTagEvaluationsResult>(endpoint, { params, headers });
   return response.data;
 }
 
 export async function deleteEvaluation(args: Args<{ id: number }>) {
-  const endpoint = `/v1/evaluations/${args.params.id}`;
+  const endpoint = `/v2/evaluations/${args.params.id}`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.delete<DeleteEvaluationResult>(endpoint, { headers });
+  const response = await apiClient.delete<null>(endpoint, { headers });
   return response.data;
 }
 
-export async function postReportEvaluation(args: Args<{ id: number }, undefined, PostReportEvaluationParams>) {
-  const endpoint = `/v1/evaluations/${args.params.id}/report`;
+export async function postReportEvaluation(args: Args<{ id: number }, undefined, PostReportEvaluationBody>) {
+  const endpoint = `/v2/evaluations/${args.params.id}/report`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.post<PostReportEvaluationResult>(endpoint, args.body, { headers });
+  const response = await apiClient.post<null>(endpoint, args.body, { headers });
   return response.data;
 }
 
-export async function listMyEvaluations(args: Args<undefined, { cursor?: string }>) {
-  const endpoint = `/v1/evaluations/users/me`;
+export async function listMyEvaluations(args: Args<undefined, ListMyEvaluationsQuery>) {
+  const endpoint = `/v2/evaluations/me`;
   const headers = getServerSideHeaders(args.context);
-  const query = new URLSearchParams();
-  if (args.query.cursor) query.set('cursor', args.query.cursor);
+  const params = toSearchParams(args.query);
 
-  const response = await evClient.get<ListMyEvaluationsResponse>(endpoint, { headers, params: query });
+  const response = await apiClient.get<ListMyEvaluationsResult>(endpoint, { headers, params });
   return response.data;
 }
 
 export async function likeEvaluation(args: Args<{ id: number }>) {
-  const endpoint = `/v1/evaluations/${args.params.id}/likes`;
+  const endpoint = `/v2/evaluations/${args.params.id}/like`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.post<never>(endpoint, undefined, { headers });
+  const response = await apiClient.post<EvaluationDTO>(endpoint, undefined, { headers });
   return response.data;
 }
 
 export async function unlikeEvaluation(args: Args<{ id: number }>) {
-  const endpoint = `/v1/evaluations/${args.params.id}/likes`;
+  const endpoint = `/v2/evaluations/${args.params.id}/like`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.delete<never>(endpoint, { headers });
+  const response = await apiClient.delete<EvaluationDTO>(endpoint, { headers });
   return response.data;
 }
 
 export async function fetchEvaluation(args: Args<{ id: number }>) {
-  const endpoint = `/v1/evaluations/${args.params.id}`;
+  const endpoint = `/v2/evaluations/${args.params.id}`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await evClient.get<EvaluationDTO>(endpoint, { headers });
+  const response = await apiClient.get<EvaluationDTO>(endpoint, { headers });
   return response.data;
 }

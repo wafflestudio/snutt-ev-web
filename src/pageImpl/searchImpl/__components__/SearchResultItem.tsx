@@ -5,16 +5,16 @@ import SvgPersonBlack from '@/components/atoms/Icons/SvgPersonBlack';
 import SvgStarCyan from '@/components/atoms/Icons/SvgStarCyan';
 import SvgTagBlack from '@/components/atoms/Icons/SvgTagBlack';
 import { Subheading01 } from '@/components/atoms/Typography';
-import { LectureDTO } from '@/dto/lecture';
+import { CourseDTO } from '@/dto/course';
 
 interface Props {
-  content: LectureDTO;
+  content: CourseDTO;
 }
 
 export const SearchResultItem = ({ content }: Props) => {
   const router = useRouter();
 
-  const rating = content.evaluation.avg_rating ? content.evaluation.avg_rating.toFixed(1) : 0;
+  const rating = content.evaluation.avgRating ? content.evaluation.avgRating.toFixed(1) : 0;
 
   const onClickItem = () => {
     const params = new URLSearchParams();
@@ -38,9 +38,8 @@ export const SearchResultItem = ({ content }: Props) => {
           <SvgPersonBlack height={15} width={15} />
         </Icons>
         <Texts>
-          <InfoText>
-            {content.department}, {content.academic_year}
-          </InfoText>
+          {/* v2 검색 결과에는 학과 · 학년이 없어 교과목번호를 보여 준다 */}
+          <InfoText>{content.courseNumber}</InfoText>
           <LecturerText>{content.instructor}</LecturerText>
         </Texts>
       </ItemBottom>

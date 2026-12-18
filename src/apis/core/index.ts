@@ -1,35 +1,35 @@
-import { coreClient } from '@/clients/coreClient';
+import { apiClient } from '@/clients/apiClient';
 import { Args } from '@/utils/apiArgs';
 import { getServerSideHeaders } from '@/utils/getServerSideHeaders';
 
 import type {
-  GetEmailVerificationResult,
-  PostEmailVerificationCodeParams,
+  GetMeResult,
+  PostEmailVerificationBody,
+  PostEmailVerificationCodeBody,
   PostEmailVerificationCodeResult,
-  PostEmailVerificationParams,
-  PostEmailVerificationResult,
 } from './types';
 
-export async function getEmailVerification(args: Args) {
-  const endpoint = `/v1/user/email/verification`;
+// 메일 인증 여부(isEmailVerified)도 여기서 본다
+export async function getMe(args: Args) {
+  const endpoint = `/v2/users/me`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await coreClient.get<GetEmailVerificationResult>(endpoint, { headers });
+  const response = await apiClient.get<GetMeResult>(endpoint, { headers });
   return response.data;
 }
 
-export async function postEmailVerification(args: Args<undefined, undefined, PostEmailVerificationParams>) {
-  const endpoint = `/v1/user/email/verification`;
+export async function postEmailVerification(args: Args<undefined, undefined, PostEmailVerificationBody>) {
+  const endpoint = `/v2/users/me/email/verification`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await coreClient.post<PostEmailVerificationResult>(endpoint, args.body, { headers });
+  const response = await apiClient.post<null>(endpoint, args.body, { headers });
   return response.data;
 }
 
-export async function postEmailVerificationCode(args: Args<undefined, undefined, PostEmailVerificationCodeParams>) {
-  const endpoint = `/v1/user/email/verification/code`;
+export async function postEmailVerificationCode(args: Args<undefined, undefined, PostEmailVerificationCodeBody>) {
+  const endpoint = `/v2/users/me/email/verification/code`;
   const headers = getServerSideHeaders(args.context);
 
-  const response = await coreClient.post<PostEmailVerificationCodeResult>(endpoint, args.body, { headers });
+  const response = await apiClient.post<PostEmailVerificationCodeResult>(endpoint, args.body, { headers });
   return response.data;
 }

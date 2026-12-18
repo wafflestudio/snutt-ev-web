@@ -1,5 +1,7 @@
 import { afterEach, expect, jest, test } from '@jest/globals';
 
+import { ApiError } from '@/dto/error';
+
 import { createClient } from './utils';
 
 afterEach(() => {
@@ -10,10 +12,19 @@ const successFetch = (() =>
   Promise.resolve({ ok: true, json: () => Promise.resolve(3) })) as unknown as typeof global.fetch;
 
 const errorFetch = (() =>
-  Promise.resolve({ ok: false, json: () => Promise.resolve({ errcode: 8093 }) })) as unknown as typeof global.fetch;
+  Promise.resolve({
+    ok: false,
+    status: 409,
+    json: () =>
+      Promise.resolve({
+        type: '/problems/duplicate-evaluation',
+        title: '강의평 중복',
+        detail: '이미 강의평을 작성한 강의입니다',
+      }),
+  })) as unknown as typeof global.fetch;
 
 const emptyFetch = (() =>
-  Promise.resolve({ ok: false, json: () => Promise.reject() })) as unknown as typeof global.fetch;
+  Promise.resolve({ ok: false, status: 502, json: () => Promise.reject() })) as unknown as typeof global.fetch;
 
 test('GET (success case)', async () => {
   global.fetch = jest.fn(successFetch);
@@ -34,7 +45,11 @@ test('GET (error case)', async () => {
   params.set('test', 'zxcv');
   const promise = client.get('/test1', { headers: { 'test-get-header': 'bye' }, params });
 
-  expect(promise).rejects.toEqual({ errcode: 8093 });
+  expect(promise).rejects.toMatchObject({
+    status: 409,
+    type: '/problems/duplicate-evaluation',
+    detail: '이미 강의평을 작성한 강의입니다',
+  });
   expect(global.fetch).toBeCalledWith('https://test-get/test1?test=zxcv', {
     headers: { 'test-get-header': 'bye' },
     method: 'GET',
@@ -59,7 +74,7 @@ test('POST (error case)', async () => {
   const client = createClient({ headers: { 'content-type': 'ignored' } });
   const promise = client.post('/test1', undefined, { headers: { 'content-type': 'testct' } });
 
-  expect(promise).rejects.toStrictEqual(null);
+  expect(promise).rejects.toBeInstanceOf(ApiError);
   expect(global.fetch).toBeCalledWith('/test1', {
     headers: { 'content-type': 'testct' },
     method: 'POST',
@@ -85,7 +100,11 @@ test('DELETE (error case)', async () => {
   params.set('test', 'zxcv');
   const promise = client.delete('/test1', { headers: { 'test-get-header': 'bye' }, params });
 
-  expect(promise).rejects.toEqual({ errcode: 8093 });
+  expect(promise).rejects.toMatchObject({
+    status: 409,
+    type: '/problems/duplicate-evaluation',
+    detail: '이미 강의평을 작성한 강의입니다',
+  });
   expect(global.fetch).toBeCalledWith('https://test-get/test1?test=zxcv', {
     headers: { 'test-get-header': 'bye' },
     method: 'DELETE',

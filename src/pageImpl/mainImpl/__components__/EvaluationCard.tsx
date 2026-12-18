@@ -7,30 +7,30 @@ import { LikeButton } from '@/components/atoms/LikeButton';
 import { Detail, Subheading01 } from '@/components/atoms/Typography';
 import { Rating } from '@/components/molecules/Rating';
 import { CollapsableText } from '@/components/organisms/CollapsableText';
-import { MainEvaluationDTO } from '@/dto/mainEvaluation';
+import { EvaluationDTO, EvaluationTagKey } from '@/dto/evaluation';
 import { COLORS } from '@/styles/colors';
 import { getOptimisticLikeButton } from '@/utils/getOptimisticLikeButton';
 import { semesterToString } from '@/utils/semesterToString';
 
 interface Props {
-  selectedTagId?: number;
-  evaluation: MainEvaluationDTO;
+  selectedTagKey?: EvaluationTagKey;
+  evaluation: EvaluationDTO;
 }
 
-export const EvaluationCard = ({ evaluation, selectedTagId }: Props) => {
+export const EvaluationCard = ({ evaluation, selectedTagKey }: Props) => {
   const router = useRouter();
 
   const { isLoading: isMutating, mutate: toggleLike } = useToggleLikeEvaluation(
     evaluation.id,
-    evaluation.is_liked,
-    selectedTagId,
+    evaluation.isLiked,
+    selectedTagKey,
   );
 
-  const { likeByMe, likeCount } = getOptimisticLikeButton(evaluation.like_count, evaluation.is_liked, isMutating);
+  const { likeByMe, likeCount } = getOptimisticLikeButton(evaluation.likeCount, evaluation.isLiked, isMutating);
 
   const goToEvaluation = () => {
     const query = new URLSearchParams();
-    query.set('id', `${evaluation.lecture.id}`);
+    query.set('id', `${evaluation.courseId}`);
     router.push(`/detail?${query}`);
   };
 
@@ -45,7 +45,7 @@ export const EvaluationCard = ({ evaluation, selectedTagId }: Props) => {
       <Contents>
         <Header>
           <HeaderLeft>
-            <LectureName>{evaluation.lecture.title}</LectureName>
+            <LectureName>{evaluation.courseTitle}</LectureName>
             <RatingSemester>
               <Rating rating={evaluation.rating} size={12} />
               <Semester>
@@ -54,7 +54,7 @@ export const EvaluationCard = ({ evaluation, selectedTagId }: Props) => {
               </Semester>
             </RatingSemester>
           </HeaderLeft>
-          <HeaderRight>{evaluation.lecture.instructor}</HeaderRight>
+          <HeaderRight>{evaluation.instructor}</HeaderRight>
         </Header>
         <Review>
           <CollapsableText text={evaluation.content} onClickMoreLess={(e) => e.stopPropagation()} />
@@ -77,11 +77,11 @@ export const EvaluationCard = ({ evaluation, selectedTagId }: Props) => {
   );
 };
 
-const useToggleLikeEvaluation = (id: number, liked: boolean, selectedTagId: number | undefined) => {
+const useToggleLikeEvaluation = (id: number, liked: boolean, selectedTagKey: EvaluationTagKey | undefined) => {
   const queryClient = useQueryClient();
 
   return useMutation(() => (liked ? unlikeEvaluation({ params: { id } }) : likeEvaluation({ params: { id } })), {
-    onSuccess: () => queryClient.invalidateQueries(['tagEvaluations', selectedTagId]),
+    onSuccess: () => queryClient.invalidateQueries(['tagEvaluations', selectedTagKey]),
   });
 };
 

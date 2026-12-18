@@ -1,12 +1,11 @@
 import styled from '@emotion/styled';
 
-import { TagWithColor } from '@/dto/tag';
-
+import { SearchTag } from '../../searchTags';
 import { TagItem } from './TagItem';
 
 interface Props {
-  selectedTags: TagWithColor[] | undefined;
-  onDeleteTag: (tag: number) => void;
+  selectedTags: SearchTag[] | undefined;
+  onDeleteTag: (tag: string) => void;
 }
 
 export const ActiveTagList = ({ selectedTags = [], onDeleteTag }: Props) => {
@@ -15,7 +14,7 @@ export const ActiveTagList = ({ selectedTags = [], onDeleteTag }: Props) => {
   return (
     <Wrapper>
       {selectedTags.map((it) => (
-        <TagItem tag={it} key={it.name} onClick={() => onDeleteTag(it.id)} />
+        <TagItem tag={it} key={it.id} onClick={() => onDeleteTag(it.id)} />
       ))}
     </Wrapper>
   );

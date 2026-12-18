@@ -2,10 +2,11 @@ import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 
 import SvgExitWhite from '@/components/atoms/Icons/SvgExitWhite';
-import { TagWithColor } from '@/dto/tag';
+
+import { SearchTag } from '../../searchTags';
 
 interface Props {
-  tag: TagWithColor;
+  tag: SearchTag;
   onClick: () => void;
 }
 

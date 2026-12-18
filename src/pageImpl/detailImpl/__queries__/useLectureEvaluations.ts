@@ -1,11 +1,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { fetchLectureEvaluations } from '@/apis/ev';
+import { fetchCourseEvaluations } from '@/apis/ev';
 
 export function useLectureEvaluations(id: number) {
   return useInfiniteQuery(
     ['lectureEvaluation', id],
-    async ({ pageParam }) => fetchLectureEvaluations({ params: { id }, query: { cursor: pageParam } }),
+    async ({ pageParam }) => fetchCourseEvaluations({ params: { id }, query: { cursor: pageParam } }),
     {
       getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
       enabled: !isNaN(id),

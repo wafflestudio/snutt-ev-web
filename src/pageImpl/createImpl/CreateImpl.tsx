@@ -6,8 +6,8 @@ import { postLectureEvaluation } from '@/apis/ev';
 import { Button } from '@/components/atoms/Button';
 import { AppBar } from '@/components/molecules/AppBar';
 import { Dialog } from '@/components/templates/Dialog';
-import { SemesterLectureDTO } from '@/dto/semesterLecture';
-import { get } from '@/utils/object/get';
+import { CourseLectureDTO } from '@/dto/course';
+import { isApiError } from '@/dto/error';
 
 import { CreateContentStep } from './CreateContentStep';
 import { CreateHeader } from './CreateHeader';
@@ -26,7 +26,7 @@ const CreateImpl = ({ isEditable }: Props) => {
   const router = useRouter();
   const id = Number(router.query['id']);
 
-  const [selectedSemesterId, setSelectedSemesterId] = useState<SemesterLectureDTO['id'] | undefined>(undefined);
+  const [selectedSemesterId, setSelectedSemesterId] = useState<CourseLectureDTO['id'] | undefined>(undefined);
 
   const [step, setStep] = useState(0);
 
@@ -68,16 +68,16 @@ const CreateImpl = ({ isEditable }: Props) => {
         params: { id: selectedSemesterId },
         body: {
           content: content,
-          grade_satisfaction: score.top,
-          teaching_skill: score.left,
+          gradeSatisfaction: score.top,
+          teachingSkill: score.left,
           gains: score.bottom,
-          life_balance: score.right,
+          lifeBalance: score.right,
           rating: rating + 1,
         },
       });
       router.replace(`/detail?id=${id}`);
     } catch (err) {
-      const isDuplicateError = get(err, ['error', 'code']) === 29001;
+      const isDuplicateError = isApiError(err, '/problems/duplicate-evaluation');
       setDialogErrorMessage(isDuplicateError ? '이미 작성한 강의평이 존재합니다' : '에러가 발생했습니다');
     } finally {
       isPostingRef.current = false;

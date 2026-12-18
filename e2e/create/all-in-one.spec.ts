@@ -23,9 +23,9 @@ test('전체 플로우 점검', async ({ page }) => {
       .waitForRequest(
         (req) =>
           req.method() === 'POST' &&
-          req.url().includes('/v1/semester-lectures/62865/evaluations') &&
+          req.url().includes('/v2/lectures/62865/evaluations') &&
           req.postData() ===
-            JSON.stringify({ content, grade_satisfaction: 4, teaching_skill: 2, gains: 3, life_balance: 3, rating: 4 }),
+            JSON.stringify({ content, gradeSatisfaction: 4, teachingSkill: 2, gains: 3, lifeBalance: 3, rating: 4 }),
       ),
     create.get('cta-button').click(),
   ]);

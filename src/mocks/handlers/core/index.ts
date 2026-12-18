@@ -1,41 +1,63 @@
 import { rest } from 'msw';
 
+import { GetMeResult, PostEmailVerificationCodeResult } from '@/apis/core/types';
+
+type Problem = { type: string; title: string; detail: string; status: number };
+
 export const coreHandlers = [
-  rest.get<never, never, { is_email_verified: boolean }>('*/v1/user/email/verification', (req, res, ctx) => {
+  rest.get<never, never, GetMeResult>('*/v2/users/me', (req, res, ctx) => {
     const { TEST_USER_EMAIL_VERIFIED = 'true' } = req.cookies;
 
-    return res(ctx.json({ is_email_verified: TEST_USER_EMAIL_VERIFIED === 'true' }));
+    return res(
+      ctx.json({
+        id: 1,
+        localId: 'woohm402',
+        nickname: '와플',
+        nicknameTag: '1234',
+        email: null,
+        isEmailVerified: TEST_USER_EMAIL_VERIFIED === 'true',
+        authProviders: ['LOCAL'],
+        isAdmin: false,
+      }),
+    );
   }),
 
-  rest.post<{ email: string }, never, { errcode?: number; ext?: unknown; message: string }>(
-    '*/v1/user/email/verification',
-    (req, res, ctx) => {
-      const { TEST_USER_EMAIL_VERIFICATION_STATUS } = req.cookies;
+  rest.post<{ email: string }, never, Problem | null>('*/v2/users/me/email/verification', (req, res, ctx) => {
+    const { TEST_USER_EMAIL_VERIFICATION_STATUS } = req.cookies;
 
-      if (!req.body.email.includes('@snu.ac.kr')) return res(ctx.status(400));
+    if (!req.body.email.includes('@snu.ac.kr')) return res(ctx.status(400));
 
-      if (TEST_USER_EMAIL_VERIFICATION_STATUS === 'ALREADY_VERIFIED')
-        return res(
-          ctx.status(409),
-          ctx.json({ errcode: 36864, ext: {}, message: '해당 이메일로 인증된 다른 계정이 있습니다' }),
-        );
+    if (TEST_USER_EMAIL_VERIFICATION_STATUS === 'ALREADY_VERIFIED')
+      return res(
+        ctx.status(409),
+        ctx.json({
+          type: '/problems/duplicate-email',
+          title: '이메일 중복',
+          detail: '해당 이메일로 인증된 다른 계정이 있습니다',
+          status: 409,
+        }),
+      );
 
-      return res(ctx.json({ message: 'ok' }));
-    },
-  ),
+    return res(ctx.status(200));
+  }),
 
-  rest.post<{ code: number }, never, { is_email_verified: boolean } | { errcode: number }>(
-    '*/v1/user/email/verification/code',
+  rest.post<{ code: string }, never, PostEmailVerificationCodeResult | Problem>(
+    '*/v2/users/me/email/verification/code',
     (req, res, ctx) => {
       const { TEST_USER_EMAIL_VERIFICATION_CODE = '111111' } = req.cookies;
 
-      if (TEST_USER_EMAIL_VERIFICATION_CODE !== `${req.body.code}`)
+      if (TEST_USER_EMAIL_VERIFICATION_CODE !== req.body.code)
         return res(
           ctx.status(400),
-          ctx.json({ errcode: 4112, message: '유효하지 않은 인증코드입니다.', ext: { code: req.body.code } }),
+          ctx.json({
+            type: '/problems/invalid-verification-code',
+            title: '올바르지 않은 인증 코드',
+            detail: '인증 코드가 유효하지 않습니다',
+            status: 400,
+          }),
         );
 
-      return res(ctx.json({ is_email_verified: true }));
+      return res(ctx.json({ isEmailVerified: true }));
     },
   ),
 ];

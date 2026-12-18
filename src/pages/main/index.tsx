@@ -1,5 +1,6 @@
-import { fetchLatestLectures, getMainTagInfos } from '@/apis/ev';
+import { fetchLatestLectures, getEvaluationTags } from '@/apis/ev';
 import { MainImpl } from '@/pageImpl/mainImpl';
+import { latestLecturesQueryKey } from '@/pageImpl/mainImpl/__queries__';
 import { withGetServerSideProps } from '@/utils/withGetServersideProps';
 
 export default function MainView() {
@@ -9,9 +10,9 @@ export default function MainView() {
 export const getServerSideProps = withGetServerSideProps(
   async (context, { queryClient }) => {
     await Promise.all([
-      queryClient.prefetchQuery(['mainTags'], () => getMainTagInfos({ context })),
-      queryClient.prefetchQuery(['latestLectures', { filter: 'no-my-evaluation' }], () =>
-        fetchLatestLectures({ context, query: { filter: 'no-my-evaluations' } }),
+      queryClient.prefetchQuery(['mainTags'], () => getEvaluationTags({ context })),
+      queryClient.prefetchQuery(latestLecturesQueryKey(true), () =>
+        fetchLatestLectures({ context, query: { excludeEvaluated: true } }),
       ),
     ]);
 

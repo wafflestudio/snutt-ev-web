@@ -16,16 +16,16 @@ export const MainImpl = () => {
   const { data: mainTags } = useMainTags();
   const { data: latestLectures } = useLatestLectures();
 
-  const recommendationTags = mainTags?.tags ?? [];
+  const recommendationTags = mainTags ?? [];
 
-  const { selectedTagId, onClickTag } = useSelectTag(recommendationTags);
+  const { selectedTagKey, onClickTag } = useSelectTag(recommendationTags);
 
-  const { data: searchResult, fetchNextPage, isFetchingNextPage, hasNextPage } = useEvaluations(selectedTagId);
+  const { data: searchResult, fetchNextPage, isFetchingNextPage, hasNextPage } = useEvaluations(selectedTagKey);
 
   const { loaderRef } = useScrollLoader(fetchNextPage);
 
-  const recentLectureData = latestLectures?.content;
-  const selectedTag = recommendationTags.find((tag) => tag.id === selectedTagId);
+  const recentLectureData = latestLectures;
+  const selectedTag = recommendationTags.find((tag) => tag.key === selectedTagKey);
   const evaluationList = searchResult?.pages.flatMap((p) => p.content);
 
   return (
@@ -44,19 +44,19 @@ export const MainImpl = () => {
           </CategoryPickerLink>
         </CategoryPickerTitleWrapper>
         <ChipsWrapper>
-          {recommendationTags.map(({ id, name }) => {
-            const isSelected = id === selectedTagId;
+          {recommendationTags.map(({ key, title }) => {
+            const isSelected = key === selectedTagKey;
 
             return (
               <Chip
-                value={id}
-                key={id}
+                value={key}
+                key={key}
                 data-testid="main-category-toggle-chip"
                 selected={isSelected}
                 aria-selected={isSelected}
-                onClick={() => onClickTag(id)}
+                onClick={() => onClickTag(key)}
               >
-                {name}
+                {title}
               </Chip>
             );
           })}
@@ -70,7 +70,7 @@ export const MainImpl = () => {
         ) : (
           <>
             {evaluationList.map((evaluation) => (
-              <EvaluationCard evaluation={evaluation} key={evaluation.id} selectedTagId={selectedTagId} />
+              <EvaluationCard evaluation={evaluation} key={evaluation.id} selectedTagKey={selectedTagKey} />
             ))}
             {hasNextPage && !isFetchingNextPage && <div ref={loaderRef} />}
             {isFetchingNextPage && <LoadingIndicator />}

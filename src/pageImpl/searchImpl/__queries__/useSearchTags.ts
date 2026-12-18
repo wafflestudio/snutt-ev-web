@@ -1,15 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { fetchTagInfos } from '@/apis/ev';
-import { TagGroupDTO } from '@/dto/tagGroup';
+import { fetchCourseTags } from '@/apis/ev';
 
-const select = ({ tag_groups }: { tag_groups: TagGroupDTO[] }) =>
-  tag_groups.map(({ color, tags, ...group }) => ({
-    ...group,
-    color,
-    tags: tags.map((tag) => ({ ...tag, color })),
-  }));
+import { buildSearchTagGroups } from '../searchTags';
+
+export const searchTagsQueryKey = ['courseTags'] as const;
 
 export function useSearchTags() {
-  return useQuery(['tagInfos'], () => fetchTagInfos(), { select });
+  return useQuery(searchTagsQueryKey, () => fetchCourseTags(), { select: buildSearchTagGroups });
 }

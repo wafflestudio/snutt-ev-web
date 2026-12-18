@@ -4,7 +4,7 @@ import { RatingGraph, RatingGraphAxis } from '@/components/organisms/RatingGraph
 import { EvaluationDTO } from '@/dto/evaluation';
 
 interface Props {
-  score: Pick<EvaluationDTO, 'grade_satisfaction' | 'teaching_skill' | 'gains' | 'life_balance'>;
+  score: Pick<EvaluationDTO, 'gradeSatisfaction' | 'teachingSkill' | 'gains' | 'lifeBalance'>;
   isSnuevWarning?: boolean;
   size?: number;
 }
@@ -17,10 +17,10 @@ export const EvaluationDetailScore = ({ score, isSnuevWarning = false, size = 28
           <RatingGraphAxis height={size} width={size} />
         ) : (
           <RatingGraph
-            top={score.grade_satisfaction ?? 0}
-            right={score.life_balance ?? 0}
+            top={score.gradeSatisfaction ?? 0}
+            right={score.lifeBalance ?? 0}
             bottom={score.gains ?? 0}
-            left={score.teaching_skill ?? 0}
+            left={score.teachingSkill ?? 0}
             height={size}
             width={size}
           />

@@ -3,27 +3,32 @@ import styled from '@emotion/styled';
 import SvgStarSmallEmpty from '@/components/atoms/Icons/SvgStarSmallEmpty';
 import SvgStarSmallFilled from '@/components/atoms/Icons/SvgStarSmallFilled';
 import { Detail, Subheading02, Title01 } from '@/components/atoms/Typography';
-import { EvaluationSummaryDTO } from '@/dto/evaluationSummary';
+import { CourseDetailDTO } from '@/dto/course';
+import { CourseEvaluationSummaryDTO } from '@/dto/evaluation';
+import { getLatestLecture } from '@/utils/courseLectures';
 
 interface Props {
-  summaryData?: EvaluationSummaryDTO;
+  courseData?: CourseDetailDTO;
+  summaryData?: CourseEvaluationSummaryDTO;
   count?: number;
   isEmpty?: boolean;
 }
 
-export const LectureEvaluationSummary = ({ summaryData, count, isEmpty }: Props) => {
+export const LectureEvaluationSummary = ({ courseData, summaryData, count, isEmpty }: Props) => {
+  const latestLecture = courseData && getLatestLecture(courseData.lectures);
+
   return (
     <ReviewSummary>
       <ReviewSummaryLeft>
-        <Title01>{summaryData?.title}</Title01>
+        <Title01>{courseData?.course.title}</Title01>
         <InstructorName>
-          {summaryData?.instructor} / {summaryData?.credit}학점 ({summaryData?.classification})
+          {courseData?.course.instructor} / {latestLecture?.credit}학점 ({latestLecture?.classification})
         </InstructorName>
       </ReviewSummaryLeft>
       <ReviewSummaryRight>
         <ReviewScore>
           {isEmpty ? <SvgStarSmallEmpty height={19} width={19} /> : <SvgStarSmallFilled height={19} width={19} />}
-          <Title01 style={{ marginLeft: 6, marginTop: 0 }}>{summaryData?.evaluation?.avg_rating?.toFixed(1)}</Title01>
+          <Title01 style={{ marginLeft: 6, marginTop: 0 }}>{summaryData?.avgRating?.toFixed(1)}</Title01>
         </ReviewScore>
         <ReviewCount>{count}개의 강의평</ReviewCount>
       </ReviewSummaryRight>

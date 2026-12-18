@@ -1,20 +1,21 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { getMainTagEvaluations } from '@/apis/ev';
+import { getTagEvaluations } from '@/apis/ev';
+import { EvaluationTagKey } from '@/dto/evaluation';
 
-export function useEvaluations(selectedTagId?: number) {
+export function useEvaluations(selectedTagKey?: EvaluationTagKey) {
   return useInfiniteQuery(
-    ['tagEvaluations', selectedTagId],
+    ['tagEvaluations', selectedTagKey],
     ({ pageParam }) =>
-      getMainTagEvaluations({
-        params: { id: selectedTagId ?? 1 },
+      getTagEvaluations({
+        params: { tag: selectedTagKey ?? 'RECENT' },
         query: { cursor: pageParam },
       }),
     {
       getNextPageParam: (lastPage) => {
         return lastPage.cursor ?? undefined;
       },
-      enabled: selectedTagId !== undefined,
+      enabled: selectedTagKey !== undefined,
       suspense: false,
       retryDelay: 2000,
       retry: 5,

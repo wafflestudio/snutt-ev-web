@@ -1,43 +1,56 @@
 import styled from '@emotion/styled';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { fetchSemesterLectures } from '@/apis/ev';
 import SvgArrowDown from '@/components/atoms/Icons/SvgArrowDown';
 import { Subheading02, Title01 } from '@/components/atoms/Typography';
-import { SemesterLectureDTO } from '@/dto/semesterLecture';
+import { CourseLectureDTO } from '@/dto/course';
 import { useOutsideClick } from '@/hooks/useOutsideClick';
+import { useCourse } from '@/queries/useCourse';
+import { useSemesterStatus } from '@/queries/useSemesterStatus';
+import { getEvaluableSemesterLectures, getLatestLecture } from '@/utils/courseLectures';
 import { semesterToString } from '@/utils/semesterToString';
 
 interface Props {
+  /** course id */
   lectureId: number;
-  selectedSemesterId?: SemesterLectureDTO['id'];
-  onChangeSelectedSemester: (semesterId: SemesterLectureDTO['id']) => void;
+  /** 강의평을 쓸 강좌(lecture) id */
+  selectedSemesterId?: CourseLectureDTO['id'];
+  onChangeSelectedSemester: (semesterId: CourseLectureDTO['id']) => void;
 }
 
 export const CreateHeader = ({ lectureId, selectedSemesterId, onChangeSelectedSemester }: Props) => {
-  const { data: semesterLectures } = useSemesterLectures(lectureId);
+  const { data: courseData } = useCourse(lectureId);
+  const { data: semesterStatus, isFetched: isSemesterStatusFetched } = useSemesterStatus();
+  // 학기 정보를 못 받아도 강의평은 쓸 수 있어야 하므로, 실패하면 다음 학기를 거르지 않고 보여 준다
+  const semesterLectures = useMemo(
+    () =>
+      courseData && isSemesterStatusFetched
+        ? getEvaluableSemesterLectures(courseData.lectures, semesterStatus?.next)
+        : undefined,
+    [courseData, isSemesterStatusFetched, semesterStatus],
+  );
+  const latestLecture = courseData && getLatestLecture(courseData.lectures);
   const [isSemesterSelectorOpen, setIsSemesterSelectorOpen] = useState(false);
   const semesterListRef = useRef<HTMLDivElement>(null);
 
   useOutsideClick({ ref: semesterListRef, handler: () => setIsSemesterSelectorOpen(false) });
 
   useEffect(() => {
-    if (!semesterLectures || selectedSemesterId || semesterLectures.semester_lectures.length === 0) return;
-    onChangeSelectedSemester(semesterLectures.semester_lectures[0].id);
+    if (!semesterLectures || selectedSemesterId || semesterLectures.length === 0) return;
+    onChangeSelectedSemester(semesterLectures[0].id);
   }, [semesterLectures, selectedSemesterId, onChangeSelectedSemester]);
 
-  const lectureName = semesterLectures?.title;
-  const lectureInstructor = semesterLectures?.instructor;
-  const lectureCredit = semesterLectures?.credit;
-  const lectureClassification = semesterLectures?.classification;
-  const selectedSemester = semesterLectures?.semester_lectures?.find((s) => s.id === selectedSemesterId);
+  const lectureName = courseData?.course.title;
+  const lectureInstructor = courseData?.course.instructor;
+  const lectureCredit = latestLecture?.credit;
+  const lectureClassification = latestLecture?.classification;
+  const selectedSemester = semesterLectures?.find((s) => s.id === selectedSemesterId);
 
   const handleSemesterSelector = () => {
     setIsSemesterSelectorOpen((status) => !status);
   };
 
-  const handleSelectedSemester = (semesterLecture: SemesterLectureDTO) => {
+  const handleSelectedSemester = (semesterLecture: CourseLectureDTO) => {
     onChangeSelectedSemester(semesterLecture.id);
     setIsSemesterSelectorOpen((status) => !status);
   };
@@ -61,7 +74,7 @@ export const CreateHeader = ({ lectureId, selectedSemesterId, onChangeSelectedSe
 
           {isSemesterSelectorOpen && (
             <SemesterButtonsContainer data-testid="create-header-semester-list">
-              {semesterLectures?.semester_lectures?.map((lecture) => (
+              {semesterLectures?.map((lecture) => (
                 <SemesterButton
                   key={lecture.id}
                   onClick={() => handleSelectedSemester(lecture)}
@@ -77,11 +90,6 @@ export const CreateHeader = ({ lectureId, selectedSemesterId, onChangeSelectedSe
     </Container>
   );
 };
-
-const useSemesterLectures = (id: number) =>
-  useQuery(['lectureSemester', id], () => fetchSemesterLectures({ params: { id } }), {
-    enabled: !isNaN(id),
-  });
 
 const Container = styled.div`
   padding: 10px 0;

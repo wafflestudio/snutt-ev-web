@@ -4,8 +4,8 @@ import { GetServerSidePropsContext } from 'next';
 import { APP_ENV } from '@/utils/env';
 
 type ServerSideHeaders =
-  | { Cookie: string; 'Accept-Language'?: string } // test 환경일 때
-  | { 'x-access-token': string; 'x-access-apikey': string; 'Accept-Language'?: string }; // test 아닐 때
+  | { Cookie: string; 'Accept-Language'?: string } // test 환경일 때 (msw 가 쿠키를 읽는다)
+  | { authorization: string; 'Accept-Language'?: string }; // test 아닐 때
 
 export const getServerSideHeaders = (context?: GetServerSidePropsContext): ServerSideHeaders | undefined => {
   if (context === undefined) return;
@@ -16,16 +16,12 @@ export const getServerSideHeaders = (context?: GetServerSidePropsContext): Serve
   if (APP_ENV === 'test' && context.req.headers.cookie)
     return { Cookie: context.req.headers.cookie, ...(acceptLanguage && { 'Accept-Language': acceptLanguage }) };
 
-  const cookies = parse(context.req.headers.cookie);
+  const token = parse(context.req.headers.cookie)['x-access-token'];
 
-  const token = cookies['x-access-token'];
-  const apikey = cookies['x-access-apikey'];
-
-  if (!token || !apikey) return;
+  if (!token) return;
 
   return {
-    'x-access-token': token,
-    'x-access-apikey': apikey,
+    authorization: `Bearer ${token}`,
     ...(acceptLanguage && { 'Accept-Language': acceptLanguage }),
   };
 };

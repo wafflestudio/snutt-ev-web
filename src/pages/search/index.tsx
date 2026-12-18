@@ -1,5 +1,6 @@
-import { fetchTagInfos } from '@/apis/ev';
+import { fetchCourseTags } from '@/apis/ev';
 import { SearchImpl } from '@/pageImpl/searchImpl';
+import { searchTagsQueryKey } from '@/pageImpl/searchImpl/__queries__';
 import { withGetServerSideProps } from '@/utils/withGetServersideProps';
 
 export default function SearchView() {
@@ -8,7 +9,7 @@ export default function SearchView() {
 
 export const getServerSideProps = withGetServerSideProps(
   async (context, { queryClient }) => {
-    await Promise.all([queryClient.prefetchQuery(['tagInfos'], () => fetchTagInfos({ context }))]);
+    await Promise.all([queryClient.prefetchQuery(searchTagsQueryKey, () => fetchCourseTags({ context }))]);
 
     return { props: {} };
   },

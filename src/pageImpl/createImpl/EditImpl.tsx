@@ -8,9 +8,9 @@ import { Button } from '@/components/atoms/Button';
 import SvgWarning from '@/components/atoms/Icons/SvgWarning';
 import { AppBar } from '@/components/molecules/AppBar';
 import { Dialog } from '@/components/templates/Dialog';
-import { SemesterLectureDTO } from '@/dto/semesterLecture';
+import { CourseLectureDTO } from '@/dto/course';
+import { isApiError } from '@/dto/error';
 import { COLORS } from '@/styles/colors';
-import { get } from '@/utils/object/get';
 
 import { CreateContentStep } from './CreateContentStep';
 import { CreateHeader } from './CreateHeader';
@@ -28,7 +28,7 @@ const EditImpl = () => {
 
   const { data: evaluation } = useEvaluation(evaluationId);
 
-  const [selectedSemesterId, setSelectedSemesterId] = useState<SemesterLectureDTO['id'] | undefined>(undefined);
+  const [selectedSemesterId, setSelectedSemesterId] = useState<CourseLectureDTO['id'] | undefined>(undefined);
 
   const [step, setStep] = useState(0);
 
@@ -45,10 +45,10 @@ const EditImpl = () => {
     if (!evaluation) return;
 
     const score = {
-      top: evaluation.grade_satisfaction || defaultValue,
-      left: evaluation.teaching_skill || defaultValue,
+      top: evaluation.gradeSatisfaction || defaultValue,
+      left: evaluation.teachingSkill || defaultValue,
       bottom: evaluation.gains || defaultValue,
-      right: evaluation.life_balance || defaultValue,
+      right: evaluation.lifeBalance || defaultValue,
     };
 
     setScore(score);
@@ -72,19 +72,17 @@ const EditImpl = () => {
         params: { id: evaluationId },
         body: {
           content: content,
-          grade_satisfaction: score.top,
-          teaching_skill: score.left,
+          gradeSatisfaction: score.top,
+          teachingSkill: score.left,
           gains: score.bottom,
-          life_balance: score.right,
+          lifeBalance: score.right,
           rating: rating + 1,
-          semester_lecture_id: selectedSemesterId,
+          lectureId: selectedSemesterId,
         },
       });
       router.replace(`/detail?id=${lectureId}`);
     } catch (err) {
-      console.log(err);
-
-      const isDuplicateError = get(err, ['error', 'code']) === 29001;
+      const isDuplicateError = isApiError(err, '/problems/duplicate-evaluation');
       setDialogErrorMessage(isDuplicateError ? '이미 작성한 강의평이 존재합니다' : '에러가 발생했습니다');
     }
   };

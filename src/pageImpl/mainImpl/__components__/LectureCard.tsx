@@ -6,11 +6,11 @@ import SvgPersonBlack from '@/components/atoms/Icons/SvgPersonBlack';
 import SvgTagBlack from '@/components/atoms/Icons/SvgTagBlack';
 import SvgWrite from '@/components/atoms/Icons/SvgWrite';
 import { Detail, Subheading01 } from '@/components/atoms/Typography';
-import { LatestLectureDTO } from '@/dto/latestLecture';
+import { TakenLectureDTO } from '@/dto/takenLecture';
 import { semesterToString } from '@/utils/semesterToString';
 
 interface Props {
-  lecture: LatestLectureDTO;
+  lecture: TakenLectureDTO;
 }
 
 export const LectureCard = ({ lecture }: Props) => {
@@ -38,11 +38,9 @@ export const LectureCard = ({ lecture }: Props) => {
           <SvgClockBlack height={15} width={15} />
         </Icons>
         <Texts>
-          <TruncatedDetail>
-            {lecture.department}, {lecture.academic_year}
-          </TruncatedDetail>
+          <TruncatedDetail>{[lecture.department, lecture.academicYear].filter(Boolean).join(', ')}</TruncatedDetail>
           <TruncatedDetail>{lecture.instructor}</TruncatedDetail>
-          <TruncatedDetail>{`${lecture.taken_year}년 ${semesterToString(lecture.taken_semester)}학기`}</TruncatedDetail>
+          <TruncatedDetail>{`${lecture.takenYear}년 ${semesterToString(lecture.takenSemester)}학기`}</TruncatedDetail>
         </Texts>
       </CardBottom>
     </Card>

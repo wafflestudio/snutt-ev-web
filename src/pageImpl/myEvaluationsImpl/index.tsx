@@ -16,7 +16,7 @@ export const MyEvaluationsImpl = () => {
 
   return (
     <Wrapper>
-      <MyEvaluationsAppBar totalCount={evaluationPages?.pages[0]?.total_count} />
+      <MyEvaluationsAppBar totalCount={evaluationPages?.pages[0]?.totalCount ?? undefined} />
       {isLoading || !evaluations ? (
         <LoadingIndicator />
       ) : isEmpty ? (

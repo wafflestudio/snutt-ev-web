@@ -1,13 +1,12 @@
 import styled from '@emotion/styled';
 
-import { TagWithColor } from '@/dto/tag';
-
+import { SearchTag } from '../../searchTags';
 import { TagItem } from './TagItem';
 
 interface Props {
-  tags?: TagWithColor[];
-  selectedTags: TagWithColor[];
-  onToggleTag: (tag: number) => void;
+  tags?: SearchTag[];
+  selectedTags: SearchTag[];
+  onToggleTag: (tag: string) => void;
 }
 
 export const TagList = ({ tags, selectedTags, onToggleTag }: Props) => {
@@ -15,8 +14,8 @@ export const TagList = ({ tags, selectedTags, onToggleTag }: Props) => {
     <Wrapper>
       {tags?.map((it) => (
         <TagItem
-          isSelected={selectedTags.some((s) => s.name === it.name)}
-          key={it.name}
+          isSelected={selectedTags.some((s) => s.id === it.id)}
+          key={it.id}
           onClick={() => onToggleTag(it.id)}
           text={it.name}
         />

@@ -7,6 +7,7 @@ import { LoadingIndicator } from '@/components/molecules/LoadingIndicator';
 import { RatingTooltip } from '@/components/organisms/RatingTooltip';
 import { EmptyReviewPlaceholder } from '@/components/templates/EmptyReviewPlaceholder';
 import useScrollLoader from '@/hooks/useScrollLoader';
+import { useCourse } from '@/queries/useCourse';
 import { COLORS } from '@/styles/colors';
 
 import {
@@ -34,6 +35,7 @@ export const DetailImpl = ({ onBack }: Props) => {
   const lectureId = Number(router.query.id);
 
   const { data: summaryData } = useEvaluationSummary(lectureId);
+  const { data: courseData } = useCourse(lectureId);
   const { data: myReviewResult, isFetching: isFetchingMyEvaluation } = useLectureMyEvaluations(lectureId);
   const {
     data: searchResult,
@@ -53,10 +55,10 @@ export const DetailImpl = ({ onBack }: Props) => {
   const [reportTargetId, setReportTargetId] = useState<number>();
   const [scoreDetailPopupItemId, setScoreDetailPopupItemId] = useState<number>();
 
-  const count = searchResult?.pages[searchResult?.pages.length - 1].total_count;
-  const isEmpty = count === 0 && myReviewResult?.evaluations.length === 0;
-  const showSnuevWarning = !isEmpty && !summaryData?.evaluation?.avg_life_balance;
-  const myLectureEvaluations = myReviewResult?.evaluations;
+  const count = searchResult?.pages[searchResult?.pages.length - 1].totalCount ?? summaryData?.evalCount;
+  const isEmpty = count === 0 && myReviewResult?.length === 0;
+  const showSnuevWarning = !isEmpty && !summaryData?.avgLifeBalance;
+  const myLectureEvaluations = myReviewResult;
   const lectureEvaluations = searchResult?.pages?.flatMap((page) => page.content);
   const allEvaluations = [...(myLectureEvaluations ?? []), ...(lectureEvaluations ?? [])];
   const moreSheetItem = allEvaluations.find((item) => item.id === moreSheetItemId);
@@ -89,7 +91,7 @@ export const DetailImpl = ({ onBack }: Props) => {
       <DetailAppBar id={lectureId} onBack={onBack} />
 
       <Content>
-        <LectureEvaluationSummary summaryData={summaryData} isEmpty={isEmpty} count={count} />
+        <LectureEvaluationSummary courseData={courseData} summaryData={summaryData} isEmpty={isEmpty} count={count} />
 
         {showSnuevWarning && (
           <SnuevWarning>
@@ -107,10 +109,10 @@ export const DetailImpl = ({ onBack }: Props) => {
             </PositionedRatingToolTip>
             <EvaluationDetailScore
               score={{
-                gains: summaryData?.evaluation.avg_gains ?? null,
-                grade_satisfaction: summaryData?.evaluation.avg_grade_satisfaction ?? null,
-                life_balance: summaryData?.evaluation.avg_life_balance ?? null,
-                teaching_skill: summaryData?.evaluation.avg_teaching_skill ?? null,
+                gains: summaryData?.avgGains ?? null,
+                gradeSatisfaction: summaryData?.avgGradeSatisfaction ?? null,
+                lifeBalance: summaryData?.avgLifeBalance ?? null,
+                teachingSkill: summaryData?.avgTeachingSkill ?? null,
               }}
               isSnuevWarning={showSnuevWarning}
             />
@@ -152,8 +154,8 @@ export const DetailImpl = ({ onBack }: Props) => {
         onReportClicked={handleReportEvaluation}
         onDeleteClicked={handleDeleteEvaluation}
         onEditClicked={handleEditEvaluation}
-        isModifiable={moreSheetItem?.is_modifiable ?? false}
-        isReportable={moreSheetItem?.is_reportable ?? false}
+        isModifiable={moreSheetItem?.isMine ?? false}
+        isReportable={moreSheetItem ? !moreSheetItem.isMine : false}
       />
       <DeleteEvaluationDialog
         isOpen={deleteTargetId !== undefined}
